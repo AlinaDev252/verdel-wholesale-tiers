@@ -1,15 +1,37 @@
-query CartInput {
+query CartInput($collectionIds: [ID!]) {
   cart {
+    buyerIdentity {
+      customer {
+        hasAnyTag(tags: ["wholesale"])
+      }
+      purchasingCompany {
+        company {
+          id
+        }
+      }
+    }
     lines {
       id
-      cost {
-        subtotalAmount {
-          amount
+      quantity
+      sellingPlanAllocation {
+        sellingPlan {
+          id
+        }
+      }
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          product {
+            inAnyCollection(ids: $collectionIds)
+          }
         }
       }
     }
   }
   discount {
     discountClasses
+    metafield(namespace: "$app", key: "function-configuration") {
+      jsonValue
+    }
   }
 }

@@ -1,96 +1,47 @@
-import {
-  DiscountClass,
-  OrderDiscountSelectionStrategy,
-  ProductDiscountSelectionStrategy,
-} from '../generated/api';
-
+import { DiscountClass, ProductDiscountSelectionStrategy } from '../generated/api';
+import { pickTier } from './tier.js';
 
 /**
-  * @typedef {import("../generated/api").CartInput} RunInput
-  * @typedef {import("../generated/api").CartLinesDiscountsGenerateRunResult} CartLinesDiscountsGenerateRunResult
-  */
+ * @typedef {import("../generated/api").CartInput} RunInput
+ * @typedef {import("../generated/api").CartLinesDiscountsGenerateRunResult} CartLinesDiscountsGenerateRunResult
+ */
 
 /**
-  * @param {RunInput} input
-  * @returns {CartLinesDiscountsGenerateRunResult}
-  */
-
+ * @param {RunInput} input
+ * @returns {CartLinesDiscountsGenerateRunResult}
+ */
 export function cartLinesDiscountsGenerateRun(input) {
-  if (!input.cart.lines.length) {
-    return {operations: []};
-  }
+  const noDiscount = { operations: [] };
+  const config = input.discount.metafield?.jsonValue;
+  const { buyerIdentity } = input.cart;
+  if (!input.discount.discountClasses.includes(DiscountClass.Product)) return noDiscount;
+  if (!config) return noDiscount;
+  if (!buyerIdentity?.customer?.hasAnyTag || buyerIdentity.purchasingCompany) return noDiscount;
 
-  const hasOrderDiscountClass = input.discount.discountClasses.includes(
-    DiscountClass.Order,
+  const lines = input.cart.lines.filter(
+    (line) =>
+      line.merchandise.__typename === 'ProductVariant' &&
+      line.merchandise.product.inAnyCollection &&
+      !line.sellingPlanAllocation
   );
-  const hasProductDiscountClass = input.discount.discountClasses.includes(
-    DiscountClass.Product,
-  );
-
-  if (!hasOrderDiscountClass && !hasProductDiscountClass) {
-    return {operations: []};
-  }
-
-  const maxCartLine = input.cart.lines.reduce((maxLine, line) => {
-    if (line.cost.subtotalAmount.amount > maxLine.cost.subtotalAmount.amount) {
-      return line;
-    }
-    return maxLine;
-  }, input.cart.lines[0]);
-
-  const operations = [];
-
-  if (hasOrderDiscountClass) {
-    operations.push({
-      orderDiscountsAdd: {
-        candidates: [
-          {
-            message: '10% OFF ORDER',
-            targets: [
-              {
-                orderSubtotal: {
-                  excludedCartLineIds: [],
-                },
-              },
-            ],
-            value: {
-              percentage: {
-                value: 10,
-              },
-            },
-          },
-        ],
-        selectionStrategy: OrderDiscountSelectionStrategy.First,
-      },
-    });
-  }
-
-  if (hasProductDiscountClass) {
-    operations.push({
-      productDiscountsAdd: {
-        candidates: [
-          {
-            message: '20% OFF PRODUCT',
-            targets: [
-              {
-                cartLine: {
-                  id: maxCartLine.id,
-                },
-              },
-            ],
-            value: {
-              percentage: {
-                value: 20,
-              },
-            },
-          },
-        ],
-        selectionStrategy: ProductDiscountSelectionStrategy.First,
-      },
-    });
-  }
+  const quantity = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const tier = pickTier(config.tiers ?? [], quantity);
+  if (!tier) return noDiscount;
 
   return {
-    operations,
+    operations: [
+      {
+        productDiscountsAdd: {
+          candidates: [
+            {
+              message: 'Wholesale price',
+              targets: lines.map((line) => ({ cartLine: { id: line.id } })),
+              value: { percentage: { value: tier.percent } },
+            },
+          ],
+          selectionStrategy: ProductDiscountSelectionStrategy.First,
+        },
+      },
+    ],
   };
 }
