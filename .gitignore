@@ -1,1 +1,10 @@
 .DS_Store
+node_modules
+*.log
+.shopify/*
+.shopify.lock
+.env
+.env.*
+dist
+extensions/*/manifest.json
+extensions/*/generated

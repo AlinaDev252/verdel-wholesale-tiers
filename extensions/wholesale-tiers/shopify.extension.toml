@@ -1,0 +1,24 @@
+api_version = "2026-07"
+
+[[extensions]]
+name = "Wholesale tiers"
+handle = "wholesale-tiers"
+type = "function"
+uid = "3b7fa344-b2e9-7099-e70c-83110d73ba888081bd9d"
+description = "Volume tiers for customers tagged wholesale"
+
+  [[extensions.targeting]]
+  target = "cart.lines.discounts.generate.run"
+  input_query = "src/cart_lines_discounts_generate_run.graphql"
+  export = "cart-lines-discounts-generate-run"
+
+  [extensions.build]
+  command = ""
+  path = "dist/function.wasm"
+
+  [extensions.ui]
+  handle = "wholesale-tiers-settings"
+
+  [extensions.input.variables]
+  namespace = "$app"
+  key = "function-configuration"

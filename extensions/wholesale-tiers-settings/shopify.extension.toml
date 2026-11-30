@@ -1,0 +1,16 @@
+api_version = "2026-01"
+[[extensions]]
+name = "Wholesale tiers settings"
+description = "Edit wholesale tiers on the discount page"
+handle = "wholesale-tiers-settings"
+uid = "44082428-9465-482a-8c82-12e53f499ed5cdfb7c3d"
+type = "ui_extension"
+[[extensions.targeting]]
+module = "./src/DiscountFunctionSettings.jsx"
+target = "admin.discount-details.function-settings.render"
+
+[[extensions.metafields]]
+namespace = "$app"
+key = "function-configuration"
+
+
