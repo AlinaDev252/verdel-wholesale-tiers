@@ -1,20 +1,16 @@
 {
-  "name": "[Example] Discount UI extension",
-  "description": "Discount UI extension",
-  "title": "Select which discount types to apply at checkout",
-  "loading": "Loading...",
-  "label": "Percentage off",
-  "collections": {
-    "buttonLabel": "Choose collections",
-    "allProducts": "All products",
-    "collections": "Collections",
-    "appliesTo": "Applies to"
-  },
-  "discountClasses": {
-    "product": "Product discount",
-    "order": "Order discount",
-    "shipping": "Shipping discount"
-  },
-  "error": "Unable to update discount types. Please try again."
+  "title": "Wholesale tiers",
+  "appliesTo": "Applies to",
+  "noCollection": "No collection chosen",
+  "chooseCollection": "Choose collection",
+  "changeCollection": "Change collection",
+  "collectionRequired": "Choose a collection.",
+  "customers": "Customers tagged \"wholesale\". Quantities add up across the collection.",
+  "min": "Min quantity",
+  "percent": "Percent off",
+  "remove": "Remove tier {{number}}",
+  "add": "Add tier",
+  "turnOffNote": "Before you turn this discount off, remove all tiers and save.",
+  "fixErrors": "Fix the highlighted fields.",
+  "copyFailed": "Tiers saved for checkout, but the product page copy failed: {{message}}"
 }
-

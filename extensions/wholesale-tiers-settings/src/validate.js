@@ -1,7 +1,6 @@
 const ABOVE = 'Must be more than the tier above.';
 
 export function validateTiers(tiers) {
-  if (tiers.length === 0) return [{ index: -1, field: 'tiers', message: 'Add at least one tier.' }];
   if (tiers.length > 4) return [{ index: -1, field: 'tiers', message: 'Up to 4 tiers.' }];
 
   const errors = [];

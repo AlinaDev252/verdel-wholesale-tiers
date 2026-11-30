@@ -7,7 +7,7 @@ embedded = true
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_discounts"
+scopes = "write_discounts,read_products"
 
 [auth]
 redirect_urls = [ "https://shopify.dev/apps/default-app-home/api/auth" ]
@@ -18,3 +18,9 @@ api_version = "2027-01"
 [build]
 include_config_on_deploy = true
 automatically_update_urls_on_dev = true
+
+[discount.metafields.app.function-configuration]
+type = "json"
+name = "Wholesale tiers configuration"
+access.admin = "merchant_read_write"
+access.storefront = "none"

@@ -4,8 +4,8 @@ import { validateTiers } from '../src/validate.js';
 
 const tier = (min, percent) => ({ min, percent });
 
-test('needs at least one tier', () => {
-  assert.deepEqual(validateTiers([]), [{ index: -1, field: 'tiers', message: 'Add at least one tier.' }]);
+test('no tiers is valid and switches the tiers off', () => {
+  assert.deepEqual(validateTiers([]), []);
 });
 
 test('first tier starts at 2 or more', () => {
