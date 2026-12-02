@@ -63,5 +63,5 @@ Do steps 2 and 3 on a deployed version, not while `shopify app dev` is running. 
 
 - Run one Wholesale tiers discount at a time. The product block reads a single copy of the tiers, so a second discount would apply at checkout without showing on the product page.
 - To switch it off, remove all tiers and save before deactivating the discount. Deactivating alone leaves the table on the product page.
-- The block also follows the discount's start and end dates, but it reads them before the page saves them. A date change reaches the product page on the next save that changes the tiers or the collection. To end the offer early, clear the tiers rather than moving the end date.
+- The block also follows the discount's start and end dates, but it reads them before the page has saved the new ones. A date change shows on the product page only after a later save that changes the tiers or the collection. To end the offer early, clear the tiers instead of moving the end date.
 - The storefront copy is written while the discount page is still saving. If that save then fails, the product page can show the new tiers while checkout still uses the old ones. Saving again fixes it.

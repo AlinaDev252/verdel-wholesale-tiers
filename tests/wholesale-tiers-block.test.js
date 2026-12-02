@@ -29,8 +29,6 @@ const render = (customer) =>
               collectionIds: ['gid://shopify/Collection/42'],
               collectionTitle: 'Formulas',
               tiers: [{ min: 6, percent: 10 }],
-              startsAt: null,
-              endsAt: null,
             },
           },
         },
