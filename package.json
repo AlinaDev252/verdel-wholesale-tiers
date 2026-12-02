@@ -13,9 +13,10 @@
     "info": "shopify app info",
     "generate": "shopify app generate",
     "deploy": "shopify app deploy",
-    "test": "npm test --workspace extensions/wholesale-tiers -- --run && npm test --workspace extensions/wholesale-tiers-settings"
+    "test": "npm test --workspace extensions/wholesale-tiers -- --run && npm test --workspace extensions/wholesale-tiers-settings && node --test tests/*.test.js"
   },
   "devDependencies": {
-    "@shopify/cli": "^5.0.2"
+    "@shopify/cli": "^5.0.2",
+    "liquidjs": "^10.31.0"
   }
 }

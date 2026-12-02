@@ -40,7 +40,7 @@
   assign show = false
   if is_wholesale and breaks.size > 0
     assign show = true
-  elsif is_wholesale and in_collection and is_live and tiers.size > 0
+  elsif is_wholesale and customer.current_company == nil and in_collection and is_live and tiers.size > 0
     assign show = true
   endif
 -%}
