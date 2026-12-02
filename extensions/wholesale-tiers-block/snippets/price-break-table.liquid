@@ -1,14 +1,3 @@
-{% comment %}
-  Renders the variant's catalog quantity price breaks.
-
-  Accepts:
-  - variant: {Object} variant object
-  - breaks: {Array} quantity_price_breaks, already sorted by minimum_quantity
-  - show_savings: {Boolean} render the savings column
-
-  Usage:
-  {% render 'b2b-price-break-table', variant: variant, breaks: breaks, show_savings: true %}
-{% endcomment %}
 
 {%- liquid
   assign base = variant.price
@@ -16,7 +5,7 @@
   assign start_qty = variant.quantity_rule.min | at_least: 1
 -%}
 
-<table class="b2b-tiers__table">
+<table class="wholesale-tiers__table">
   <caption class="visually-hidden">Volume pricing by quantity</caption>
   <thead>
     <tr>
@@ -38,9 +27,9 @@
             {{ start_qty }}
           {%- endif -%}
         </th>
-        <td>{{ base | money }}<span class="b2b-tiers__each"> each</span></td>
+        <td>{{ base | money }}<span class="wholesale-tiers__each"> each</span></td>
         {%- if show_savings -%}
-          <td class="b2b-tiers__no-saving">&mdash;</td>
+          <td class="wholesale-tiers__no-saving">&mdash;</td>
         {%- endif -%}
       </tr>
     {%- endif -%}
@@ -68,15 +57,15 @@
             {{ price_break.minimum_quantity }}+
           {%- endif -%}
         </th>
-        <td>{{ price_break.price | money }}<span class="b2b-tiers__each"> each</span></td>
+        <td>{{ price_break.price | money }}<span class="wholesale-tiers__each"> each</span></td>
         {%- if show_savings -%}
           {%- if saved > 0 -%}
             <td>
-              <span class="b2b-tiers__save-prefix">Save </span>{{ saved_percent }}%
-              <span class="b2b-tiers__saved-amount">({{ saved | money }}/unit)</span>
+              <span class="wholesale-tiers__save-prefix">Save </span>{{ saved_percent }}%
+              <span class="wholesale-tiers__saved-amount">({{ saved | money }}/unit)</span>
             </td>
           {%- else -%}
-            <td class="b2b-tiers__no-saving">&mdash;</td>
+            <td class="wholesale-tiers__no-saving">&mdash;</td>
           {%- endif -%}
         {%- endif -%}
       </tr>

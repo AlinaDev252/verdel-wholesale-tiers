@@ -1,0 +1,138 @@
+{%- liquid
+  assign copy = app.metafields.wholesale.tiers.value
+  assign variant = product.selected_or_first_available_variant
+  assign breaks = variant.quantity_price_breaks | sort: 'minimum_quantity'
+
+  assign is_wholesale = false
+  if customer
+    assign tags = customer.tags | join: ',' | downcase | split: ','
+    if tags contains 'wholesale'
+      assign is_wholesale = true
+    endif
+  endif
+
+  assign in_collection = false
+  for collection_gid in copy.collectionIds
+    assign collection_id = collection_gid | split: '/' | last | plus: 0
+    for product_collection in product.collections
+      if product_collection.id == collection_id
+        assign in_collection = true
+      endif
+    endfor
+  endfor
+
+  assign now = 'now' | date: '%s' | plus: 0
+  assign is_live = true
+  if copy.startsAt
+    assign starts = copy.startsAt | date: '%s' | plus: 0
+    if now < starts
+      assign is_live = false
+    endif
+  endif
+  if copy.endsAt
+    assign ends = copy.endsAt | date: '%s' | plus: 0
+    if now > ends
+      assign is_live = false
+    endif
+  endif
+
+  assign tiers = copy.tiers | sort: 'min'
+  assign show = false
+  if is_wholesale and breaks.size > 0
+    assign show = true
+  elsif is_wholesale and in_collection and is_live and tiers.size > 0
+    assign show = true
+  endif
+-%}
+
+{%- if show -%}
+  {{ 'wholesale-tiers.css' | asset_url | stylesheet_tag }}
+  <div
+    id="WholesaleTiers-{{ block.id }}"
+    class="wholesale-tiers{% if breaks.size > 0 %} wholesale-tiers--catalog{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {%- if block.settings.heading != blank -%}
+      <h2 class="wholesale-tiers__heading h4">{{ block.settings.heading }}</h2>
+    {%- endif -%}
+
+    {%- if breaks.size > 0 -%}
+      {% render 'price-break-table', variant: variant, breaks: breaks, show_savings: true %}
+    {%- else -%}
+      {%- assign first_upper = tiers.first.min | minus: 1 -%}
+      <table class="wholesale-tiers__table">
+        <caption class="visually-hidden">Wholesale price by quantity</caption>
+        <thead>
+          <tr>
+            <th scope="col">Quantity</th>
+            <th scope="col">Price per unit</th>
+            <th scope="col">You save</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">
+              {%- if first_upper > 1 -%}1&ndash;{{ first_upper }}{%- else -%}1{%- endif -%}
+            </th>
+            <td>{{ variant.price | money }}<span class="wholesale-tiers__each"> each</span></td>
+            <td class="wholesale-tiers__no-saving">&mdash;</td>
+          </tr>
+          {%- for tier in tiers -%}
+            {%- liquid
+              assign remainder = 100 | minus: tier.percent
+              assign tier_price = variant.price | times: remainder | divided_by: 100
+              assign upper = nil
+              unless forloop.last
+                assign next_tier = tiers[forloop.index]
+                assign upper = next_tier.min | minus: 1
+              endunless
+            -%}
+            <tr>
+              <th scope="row">
+                {%- if upper -%}{{ tier.min }}&ndash;{{ upper }}{%- else -%}{{ tier.min }}+{%- endif -%}
+              </th>
+              <td>{{ tier_price | money }}<span class="wholesale-tiers__each"> each</span></td>
+              <td><span class="wholesale-tiers__save-prefix">Save </span>{{ tier.percent }}%</td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+      <p class="wholesale-tiers__note">Mix and match across {{ copy.collectionTitle }}.</p>
+    {%- endif -%}
+  </div>
+
+  <script>
+    (() => {
+      const id = 'WholesaleTiers-{{ block.id }}';
+      const key = `${id}-listener`;
+      const listen = () => {
+        if (typeof subscribe !== 'function' || window[key]) return;
+        window[key] = subscribe(PUB_SUB_EVENTS.variantChange, ({ data }) => {
+          const fresh = data?.html?.getElementById?.(id);
+          const current = document.getElementById(id);
+          if (fresh && current) current.replaceWith(fresh);
+        });
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', listen);
+      else listen();
+    })();
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Wholesale tiers",
+  "target": "section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Wholesale pricing"
+    }
+  ]
+}
+{% endschema %}
